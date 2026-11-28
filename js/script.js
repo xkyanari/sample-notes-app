@@ -1,6 +1,6 @@
 const getKayakoEmail = () => {
     let email = '';
-    // attempts to get the email address from API
+    
     $.getJSON('https://example.com/api/get_kayako_email.php', function(response) {
         email = response.kayako_email;
     })
@@ -44,40 +44,40 @@ function getCookie(name) {
 };
 
 $(document).ready(function() {
-    // Check if there are any URL parameters
+    
     const urlParams = new URLSearchParams(window.location.search);
     if (!urlParams.has('folder_id')) {
         clearCookie('note_id');
     }
 
-    // Set the kayako_email cookie if it doesn't exist -- this is for dev purposes only
+    
     if (!getCookie('kayako_email')) {
-    setCookie('kayako_email', kayako_email, 1); // Expires in 1 day
+    setCookie('kayako_email', kayako_email, 1); 
     }
 
     let cookieValue = getCookie('kayako_email');
     if (cookieValue) {
         let kayako_email = cookieValue;
-        let noteId = parseInt(getCookie('note_id')); // attempts to get the note_id from cookie
+        let noteId = parseInt(getCookie('note_id')); 
 
-        // if noteId is present
+        
         if (!isNaN(noteId)) {
             $('input[name=note_id]').val(noteId);
             $('.note[data-id=' + noteId + ']').trigger('click');
             refreshNotesList(null, noteId, kayako_email);
         } else {
-            // if noteId is missing, then just load the notes list for the selected folder
-            // Get all folder elements and listen for click events
+            
+            
             $('.folder').on('click', function() {
-                // Clear the note ID and the form
+                
                 $('input[name=note_id]').val('');
                 $('input[name=title]').val('');
                 $('textarea[name=content]').val('');
 
-                // Get the folder ID from the clicked element's data-id attribute
+                
                 const folderId = $(this).data('id');
 
-                // Call refreshNotesList() with the folder ID
+                
                 refreshNotesList(folderId, null, kayako_email);
             });
         }
@@ -94,22 +94,22 @@ function refreshNotesList(folderId, noteId, kayako_email) {
         dataType: 'json',
         success: function(response) {
             let $notesList = $('#notes-list');
-            $notesList.empty(); // Remove all existing notes
+            $notesList.empty(); 
             
-            // Loop through the response and add each note to the list
+            
             for (let i = 0; i < response.length; i++) {
             let note = response[i];
             let $note = $('<div class="note" data-id="' + note.id + '">' + note.title + '</div>');
             $notesList.append($note);
             }
             
-            // If a note ID was passed in, select the corresponding note in the list
+            
             if (noteId !== null) {
             $('.note').removeClass('active');
             $('.note[data-id=' + noteId + ']').addClass('active');
             }
             
-            $notesList.show(); // Show the notes list again now that the filtered data has been added
+            $notesList.show(); 
             hideLoadingIndicator();
         },
         error: function(xhr, status, error) {
@@ -132,7 +132,7 @@ $(document).on('click', '.note', function(e) {
     $('.note').removeClass('active');
     $(this).addClass('active');
     let noteId = $(this).data('id');
-    $('input[name=note_id]').val(noteId); // set the value of the hidden input field
+    $('input[name=note_id]').val(noteId); 
     showLoadingIndicator();
     $.ajax({
         url: 'includes/get_note.php',
@@ -153,7 +153,7 @@ $(document).on('click', '.note', function(e) {
     });
 });
 
-// Handle form submission
+
 $('.note-form').on('submit', function(e) {
     e.preventDefault();
     let $form = $(this);
@@ -167,15 +167,15 @@ $('.note-form').on('submit', function(e) {
         }
         
         if (noteId !== null) {
-        // Update the existing note
+        
         formData += '&note_id=' + noteId;
         } else {
-        // Create a new note
+        
         folderId = $('select[name=folder_id]').val();
         formData += '&folder_id=' + folderId;
         }
         
-        // Add kayako_email to formData
+        
         formData += '&kayako_email=' + encodeURIComponent(kayako_email);
         
         $.ajax({
@@ -183,10 +183,10 @@ $('.note-form').on('submit', function(e) {
         type: 'POST',
         data: formData,
         success: function(response) {
-            // Show success message
+            
             $('#success-msg').show();
             
-            // Hide success message after 5 seconds
+            
             setTimeout(function() {
             $('#success-msg').hide();
             }, 5000);

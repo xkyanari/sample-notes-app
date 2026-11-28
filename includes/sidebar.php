@@ -1,7 +1,7 @@
 <?php
 require_once 'db_conn.php';
 
-// Get list of folders
+
 $sql = "SELECT * FROM folders";
 $result = $conn->query($sql);
 $folders = array();
@@ -12,7 +12,7 @@ if ($result->num_rows > 0) {
     }
 }
 
-// Get list of notes
+
 $sql = "SELECT * FROM notes";
 $result = $conn->query($sql);
 $notes = array();
@@ -40,7 +40,7 @@ if ($result->num_rows > 0) {
     </div>
     <div class="note-list">
     <?php
-        // Get list of notes for selected folder or all notes
+        
         $sql = "SELECT * FROM notes";
         if (isset($_GET['folder_id'])) {
             $folder_id = $_GET['folder_id'];
